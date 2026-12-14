@@ -237,5 +237,5 @@ Ethereum : 0x6ee335be826b12db0c2ae8601fa166795a91f488
 
 BNB Chain : 0x6ee335be826b12db0c2ae8601fa166795a91f488
 
-# Thanks for buying me a coffee.
+# Thanks for buying me a coffee!
 ```
