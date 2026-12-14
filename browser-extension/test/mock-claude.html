@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kage mock claude</title>
+    <style>
+      body { background: #141413; color: #e8e6e0; font: 13px/1.6 monospace; margin: 0; padding: 24px; }
+      #messages { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+      .font-claude-message { border: 1px solid #2c2c29; border-radius: 8px; padding: 10px 12px; }
+      .code-block { border: 1px solid #2c2c29; border-radius: 6px; margin-top: 8px; overflow: hidden; }
+      .code-block__header { display: flex; justify-content: space-between; padding: 4px 8px; background: #1b1b19; font-size: 11px; }
+      .code-block__copy { background: none; border: 0; color: #9a9a94; font: inherit; cursor: pointer; }
+      pre { margin: 0; padding: 8px 10px; white-space: pre-wrap; }
+      .line-number { color: #55554f; margin-right: 8px; user-select: none; }
+      fieldset { border: 0; padding: 0; margin: 0; }
+      #claude-input { min-height: 90px; border: 1px solid #2c2c29; border-radius: 8px; padding: 10px; background: #1b1b19; white-space: pre-wrap; }
+      #claude-send { margin-top: 8px; padding: 6px 14px; background: #e8e6e0; color: #111; border: 0; border-radius: 6px; font: inherit; }
+    </style>
+  </head>
+  <body>
+    <h1 style="font-size: 15px; font-weight: 300; letter-spacing: 0.12em">mock claude</h1>
+    <div id="messages">
+      <div class="font-claude-message"><p>Ready when you are.</p></div>
+    </div>
+
+    <fieldset>
+      <div id="claude-input" class="ProseMirror" contenteditable="true" translate="no"></div>
+    </fieldset>
+    <button id="claude-send" aria-label="Send Message">send</button>
+
+    <script>
+      /* chrome API stub backed by the real bridge */
+      const TOKEN = new URLSearchParams(location.search).get('token') || '';
+      const BASE = 'http://127.0.0.1:5731';
+      const session = { id: 'mock-claude-' + Math.random().toString(36).slice(2), calls: 0 };
+
+      function bridge(route, body) {
+        return fetch(BASE + route, {
+          method: body ? 'POST' : 'GET',
+          headers: { 'content-type': 'application/json', 'x-kage-token': TOKEN },
+          body: body ? JSON.stringify(body) : undefined,
+        }).then((r) => r.json());
+      }
+
+      window.chrome = {
+        runtime: {
+          getURL: (p) => p,
+          sendMessage(message, cb) {
+            if (message.type === 'kage:tool') {
+              session.calls += 1;
+              bridge('/v1/tool', { tool: message.tool, args: message.args, sessionId: session.id }).then(cb);
+              return;
+            }
+            if (message.type === 'kage:reset') {
+              session.calls = 0;
+              bridge('/v1/session/reset', { sessionId: session.id }).then(() => cb({ ok: true }));
+              return;
+            }
+            if (message.type === 'kage:status') {
+              bridge('/v1/status').then((res) =>
+                cb({ ...res, settings: { enabled: true, maxIterations: 24, hasToken: true }, session: { calls: session.calls } }),
+              );
+              return;
+            }
+            if (message.type === 'kage:settings:get') {
+              cb({ bridgeUrl: BASE });
+              return;
+            }
+            cb({ success: false, error: { code: 'bad_request', message: 'unhandled' } });
+          },
+        },
+        storage: {
+          local: { get: (defaults, cb) => cb(defaults), set: () => {} },
+          onChanged: { addListener: () => {} },
+        },
+      };
+    </script>
+
+    <script>
+      const messages = document.getElementById('messages');
+      const input = document.getElementById('claude-input');
+      const sendButton = document.getElementById('claude-send');
+      let step = 0;
+
+      function escapeHtml(text) {
+        return text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      }
+
+      /** Mimic Claude's rendered markdown: prose plus a code-block with chrome. */
+      function appendReply(prose, code, lang, withLineNumbers) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'font-claude-message';
+
+        const p = document.createElement('p');
+        p.textContent = prose;
+        wrapper.appendChild(p);
+
+        if (code) {
+          const block = document.createElement('div');
+          block.className = 'code-block';
+          const header = document.createElement('div');
+          header.className = 'code-block__header';
+          const chip = document.createElement('span');
+          chip.className = 'code-block__lang';
+          chip.textContent = lang || 'text';
+          const copy = document.createElement('button');
+          copy.className = 'code-block__copy';
+          copy.textContent = 'Copy';
+          header.append(chip, copy);
+
+          const pre = document.createElement('pre');
+          pre.className = 'code-block__code';
+          const codeEl = document.createElement('code');
+          codeEl.className = 'language-' + (lang || 'text');
+          if (withLineNumbers) {
+            code.split('\n').forEach((line, index) => {
+              const gutter = document.createElement('span');
+              gutter.className = 'line-number';
+              gutter.textContent = String(index + 1);
+              codeEl.append(gutter, document.createTextNode(line + '\n'));
+            });
+          } else {
+            codeEl.textContent = code;
+          }
+          pre.appendChild(codeEl);
+          block.append(header, pre);
+          wrapper.appendChild(block);
+        }
+
+        messages.appendChild(wrapper);
+      }
+
+      sendButton.addEventListener('click', () => {
+        const text = input.innerText || '';
+        if (!text.trim()) return;
+        input.innerHTML = '';
+
+        const user = document.createElement('div');
+        user.className = 'font-claude-message';
+        user.style.opacity = '0.5';
+        user.textContent = text;
+        messages.appendChild(user);
+
+        setTimeout(() => {
+          step += 1;
+          if (text.includes('kage_result') && step === 2) {
+            appendReply(
+              'Now the folder listing.',
+              '{\n  "tool": "list_directory",\n  "args": { "path": ".", "depth": 1 }\n}',
+              'kage',
+              true,
+            );
+          } else if (text.includes('kage_result') && step >= 3) {
+            appendReply('Done — the workspace has a README and the bridge is running.');
+          } else {
+            appendReply(
+              'Reading it now.',
+              '{\n  "tool": "read_file",\n  "args": { "path": "README.md" }\n}',
+              'kage',
+              false,
+            );
+          }
+        }, 350);
+      });
+    </script>
+
+    <script src="../vendor/protocol.js"></script>
+    <script src="../src/adapters/claude.js"></script>
+    <script src="../src/content.js"></script>
+  </body>
+</html>

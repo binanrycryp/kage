@@ -1,0 +1,94 @@
+{
+  "name": "kage-vscode",
+  "displayName": "Kage",
+  "description": "Let a web-based AI chat read and edit files in this workspace through the Kage bridge.",
+  "version": "0.1.0",
+  "publisher": "kage",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "agent",
+    "bridge",
+    "chatgpt",
+    "claude",
+    "deepseek"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "kage.connect",
+        "title": "Kage: Connect to Bridge"
+      },
+      {
+        "command": "kage.disconnect",
+        "title": "Kage: Disconnect"
+      },
+      {
+        "command": "kage.setToken",
+        "title": "Kage: Set Auth Token"
+      },
+      {
+        "command": "kage.showPanel",
+        "title": "Kage: Show Panel"
+      },
+      {
+        "command": "kage.toggleAutoApprove",
+        "title": "Kage: Toggle Auto-Approve"
+      },
+      {
+        "command": "kage.openDashboard",
+        "title": "Kage: Open Bridge Dashboard"
+      },
+      {
+        "command": "kage.resetSession",
+        "title": "Kage: Reset Agent Loop"
+      }
+    ],
+    "configuration": {
+      "title": "Kage",
+      "properties": {
+        "kage.bridgeUrl": {
+          "type": "string",
+          "default": "ws://127.0.0.1:5731",
+          "description": "WebSocket base URL of the local Kage bridge. Loopback only."
+        },
+        "kage.connectOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Connect to the bridge when VS Code starts."
+        },
+        "kage.confirmMutations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask before the AI writes, edits or deletes a file. Auto-approve is separate and off by default."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "sync": "node ../scripts/sync-shared.js",
+    "compile": "node ../scripts/sync-shared.js && tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "package": "node ../scripts/sync-shared.js && vsce package"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@types/ws": "^8.5.10",
+    "typescript": "^5.4.0"
+  }
+}

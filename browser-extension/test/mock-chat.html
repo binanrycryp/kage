@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kage mock chat</title>
+    <style>
+      body { background: #101114; color: #e8e6e0; font: 13px/1.6 monospace; margin: 0; padding: 24px; }
+      #messages { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+      .assistant { border: 1px solid #2a2c32; border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; }
+      .user { align-self: flex-end; color: #9aa0a6; }
+      textarea { width: 100%; height: 110px; background: #15171b; color: #e8e6e0; border: 1px solid #2a2c32; border-radius: 8px; padding: 10px; font: inherit; }
+      button { margin-top: 8px; padding: 7px 14px; background: #e8e6e0; color: #0b0b0c; border: 0; border-radius: 6px; font: inherit; }
+    </style>
+  </head>
+  <body>
+    <h1 style="font-size: 15px; font-weight: 300; letter-spacing: 0.12em">mock chat</h1>
+    <div id="messages">
+      <div class="assistant">Ready. Ask me for something.</div>
+    </div>
+    <textarea id="chat-input" placeholder="message"></textarea>
+    <button id="send">Send</button>
+
+    <script>
+      /* ── chrome API stub, backed by the real bridge over HTTP ── */
+      const TOKEN = new URLSearchParams(location.search).get('token') || '';
+      const BASE = 'http://127.0.0.1:5731';
+      const session = { id: 'mock-' + Math.random().toString(36).slice(2), calls: 0 };
+
+      function bridge(route, body) {
+        return fetch(BASE + route, {
+          method: body ? 'POST' : 'GET',
+          headers: { 'content-type': 'application/json', 'x-kage-token': TOKEN },
+          body: body ? JSON.stringify(body) : undefined,
+        }).then((r) => r.json());
+      }
+
+      window.chrome = {
+        runtime: {
+          getURL: (p) => p,
+          sendMessage(message, cb) {
+            if (message.type === 'kage:tool') {
+              session.calls += 1;
+              bridge('/v1/tool', { tool: message.tool, args: message.args, sessionId: session.id }).then((res) =>
+                cb(res),
+              );
+              return;
+            }
+            if (message.type === 'kage:reset') {
+              session.calls = 0;
+              bridge('/v1/session/reset', { sessionId: session.id }).then(() => cb({ ok: true }));
+              return;
+            }
+            if (message.type === 'kage:status') {
+              bridge('/v1/status').then((res) =>
+                cb({
+                  ...res,
+                  settings: { enabled: true, maxIterations: 24, hasToken: true },
+                  session: { calls: session.calls },
+                }),
+              );
+              return;
+            }
+            if (message.type === 'kage:settings:get') {
+              cb({ bridgeUrl: BASE });
+              return;
+            }
+            cb({ success: false, error: { code: 'bad_request', message: 'unhandled' } });
+          },
+        },
+        storage: {
+          local: { get: (defaults, cb) => cb(defaults), set: () => {} },
+          onChanged: { addListener: () => {} },
+        },
+      };
+
+      window.KageProtocol = { TOOLS: { read_file: {}, list_directory: {}, search_files: {}, get_file_info: {}, write_file: {}, edit_file: {}, delete_file: {} } };
+    </script>
+
+    <script>
+      const messages = document.getElementById('messages');
+      const input = document.getElementById('chat-input');
+      const sendButton = document.getElementById('send');
+      let step = 0;
+
+      window.KageAdapter = {
+        id: 'mock',
+        label: 'Mock',
+        composer: () => input,
+        sendButton: () => sendButton,
+        assistantMessages: () => [...document.querySelectorAll('.assistant')],
+        streaming: () => false,
+        assistantText: (el) => el.innerText,
+      };
+
+      function append(text, kind) {
+        const node = document.createElement('div');
+        node.className = kind || 'assistant';
+        node.textContent = text;
+        messages.appendChild(node);
+        node.scrollIntoView({ block: 'nearest' });
+      }
+
+      sendButton.addEventListener('click', () => {
+        const text = input.value;
+        if (!text) return;
+        append(text.replace(/```/g, '```'), 'user');
+        input.value = '';
+
+        setTimeout(() => {
+          step += 1;
+          if (text.includes('kage_result') && step === 2) {
+            append('```kage\n{"tool": "list_directory", "args": {"path": ".", "depth": 1}}\n```');
+          } else if (text.includes('kage_result') && step >= 3) {
+            append('All done. The workspace has a README and the bridge is running.');
+          } else {
+            append('```kage\n{"tool": "read_file", "args": {"path": "kage.md"}}\n```');
+          }
+        }, 350);
+      });
+    </script>
+
+    <script src="../vendor/protocol.js"></script>
+    <script src="../src/content.js"></script>
+  </body>
+</html>

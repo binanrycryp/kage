@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# bridge state (token, config) — never commit
+local-bridge/.kage/
+*.token
+
+# build output
+vscode-extension/out/
+vscode-extension/*.vsix
+**/*.tsbuildinfo
+
+# vendor copies are generated but committed so the unpacked extension works
+
+# scratch
+.tmp/
+tmp/
+*.log
+.DS_Store
+Thumbs.db
+
+# editors
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/

@@ -1,0 +1,19 @@
+{
+  "name": "kage-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kage local bridge: relays tool calls between the browser extension and VS Code",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node ../test/run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

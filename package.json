@@ -1,0 +1,20 @@
+{
+  "name": "kage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kage \u2014 let a web-based AI chat read and edit files in your running VS Code workspace",
+  "scripts": {
+    "start": "node local-bridge/server.js",
+    "demo": "node scripts/fake-agent.js --root .",
+    "test": "node test/run.js",
+    "compile": "npm --prefix vscode-extension run compile",
+    "sync": "node scripts/sync-shared.js",
+    "package:ext": "npm --prefix vscode-extension run package",
+    "preview:panel": "node scripts/preview-panel.js",
+    "agent": "node scripts/local-agent.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

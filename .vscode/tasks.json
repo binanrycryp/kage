@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "kage: compile extension",
+      "type": "shell",
+      "command": "npm run compile",
+      "options": { "cwd": "${workspaceFolder}/vscode-extension" },
+      "group": "build",
+      "problemMatcher": "$tsc"
+    },
+    {
+      "label": "kage: start bridge",
+      "type": "shell",
+      "command": "node local-bridge/server.js",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

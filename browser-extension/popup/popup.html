@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kage</title>
+    <style>
+      @font-face {
+        font-family: 'Open Mono';
+        src: url('OpenMono-Light.woff2') format('woff2');
+        font-weight: 300;
+        font-display: swap;
+      }
+      :root {
+        --ink: #0a0b0d;
+        --panel: #121317;
+        --line: rgba(255, 255, 255, 0.1);
+        --text: #e8e6e0;
+        --muted: #8b8b86;
+        --dim: #5f5f5c;
+        --ok: #9fd9a8;
+        --bad: #e39a94;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 320px;
+        background: var(--ink);
+        color: var(--text);
+        font-family: 'Open Mono', ui-monospace, monospace;
+        font-weight: 300;
+        font-size: 12px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { display: flex; align-items: center; gap: 9px; }
+      .brand svg { width: 18px; height: 18px; }
+      .brand-name { font-size: 13px; letter-spacing: 0.16em; }
+      .brand-sub { display: block; font-size: 8.5px; letter-spacing: 0.08em; color: var(--dim); }
+      .pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px;
+        font-size: 9.5px; letter-spacing: 0.06em; color: var(--muted);
+      }
+      .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--dim); }
+      .dot.on { background: var(--ok); box-shadow: 0 0 7px rgba(159, 217, 168, 0.7); }
+      .dot.err { background: var(--bad); }
+      section { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+      .rows { display: flex; flex-direction: column; gap: 6px; }
+      .row { display: flex; justify-content: space-between; gap: 10px; font-size: 10px; color: var(--dim); }
+      .row b { font-weight: 300; color: var(--muted); max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      label { display: block; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-bottom: 5px; }
+      input[type='text'], input[type='password'], input[type='number'] {
+        width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
+        background: var(--panel); color: var(--text); font-family: inherit; font-weight: 300; font-size: 11px;
+        outline: none;
+      }
+      input:focus { border-color: rgba(255, 255, 255, 0.28); }
+      .field + .field { margin-top: 9px; }
+      .actions { display: flex; gap: 6px; margin-top: 10px; }
+      button {
+        flex: 1; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03); color: var(--text);
+        font-family: inherit; font-weight: 300; font-size: 10px; letter-spacing: 0.07em; cursor: pointer;
+      }
+      button:hover { border-color: rgba(255, 255, 255, 0.26); background: rgba(255, 255, 255, 0.06); }
+      button.primary { background: #e8e6e0; color: #0b0b0c; border-color: transparent; }
+      button.primary:hover { background: #fff; }
+      .switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .switch span { font-size: 10.5px; color: var(--muted); }
+      .track {
+        position: relative; width: 34px; height: 18px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.09); border: 1px solid var(--line); cursor: pointer; flex: none;
+      }
+      .track::after {
+        content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+        background: var(--muted); transition: transform 160ms ease, background 160ms ease;
+      }
+      .track[aria-checked='true'] { background: rgba(159, 217, 168, 0.2); border-color: rgba(159, 217, 168, 0.35); }
+      .track[aria-checked='true']::after { transform: translateX(16px); background: var(--ok); }
+      footer {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 14px; font-size: 9px; color: var(--dim); letter-spacing: 0.05em;
+      }
+      footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+      footer a:hover { color: var(--text); }
+      .msg { min-height: 14px; margin-top: 8px; font-size: 9.5px; color: var(--dim); }
+      .msg.ok { color: var(--ok); }
+      .msg.err { color: var(--bad); }
+      .note { margin: 0; font-size: 9px; color: var(--dim); line-height: 1.7; }
+      .tool-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+      .tool-list span { padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 8.5px; color: var(--dim); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16171b"/><path d="M9 23V9h2.6v6.2L17.6 9H21l-6.4 6.6L21 23h-3.4l-5-6.4V23H9Z"/></svg>
+        <div><span class="brand-name">kage</span><span class="brand-sub">ai → vs code</span></div>
+      </div>
+      <div class="pill"><span class="dot" id="dot"></span><span id="pill-text">checking</span></div>
+    </header>
+
+    <section class="rows">
+      <div class="row"><span>bridge</span><b id="bridge-url">127.0.0.1:5731</b></div>
+      <div class="row"><span>vs code</span><b id="agent">unknown</b></div>
+      <div class="row"><span>workspace</span><b id="workspace">—</b></div>
+    </section>
+
+    <section>
+      <div class="field">
+        <label for="token">auth token</label>
+        <input id="token" type="password" placeholder="paste from local-bridge/.kage/token" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label for="bridge-input">bridge url</label>
+        <input id="bridge-input" type="text" placeholder="http://127.0.0.1:5731" spellcheck="false" />
+      </div>
+      <div class="actions">
+        <button class="primary" id="save">save</button>
+        <button id="test">test</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <section class="switch">
+      <span>enabled on chat pages</span>
+      <div class="track" id="enabled" role="switch" aria-checked="true" tabindex="0"></div>
+    </section>
+
+    <section>
+      <div class="switch">
+        <span>auto-run tool calls</span>
+        <div class="track" id="auto" role="switch" aria-checked="false" tabindex="0"></div>
+      </div>
+      <p class="note" style="margin-top: 8px">
+        Off by default. When off, the Kage panel on the page decides when to run a loop.
+      </p>
+    </section>
+
+    <section>
+      <label style="margin-bottom: 6px">exposed tools</label>
+      <div class="tool-list">
+        <span>read_file</span><span>list_directory</span><span>search_files</span>
+        <span>get_file_info</span><span>write_file</span><span>edit_file</span><span>delete_file</span>
+      </div>
+      <p class="note" style="margin-top: 9px">Writes and deletes always ask in VS Code unless auto-approve is on there.</p>
+    </section>
+
+    <footer>
+      <span>loopback only</span>
+      <a id="dashboard" href="#">open dashboard ↗</a>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
