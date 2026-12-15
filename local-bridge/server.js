@@ -216,6 +216,12 @@ function createBridge({ port, token, quiet = false } = {}) {
     // Static dashboard assets never need a token, but the dashboard itself is
     // handed the token inline so the API stays closed to everything else.
     if (req.method === 'GET' && !pathname.startsWith('/v1/')) {
+      // The brand logo lives with the repo assets, not in public/, so the same
+      // file feeds the README and the dashboard.
+      if (pathname === '/logo.png') {
+        await serveFile(path.join(__dirname, '..', '.github', 'logo.png'), res);
+        return;
+      }
       await serveStatic(pathname, res);
       return;
     }
@@ -276,13 +282,7 @@ function createBridge({ port, token, quiet = false } = {}) {
     sendJson(res, 404, P.fail('not_found', 'no such endpoint'));
   }
 
-  async function serveStatic(pathname, res) {
-    const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
-    const abs = path.join(PUBLIC_DIR, rel);
-    if (!abs.startsWith(PUBLIC_DIR)) {
-      res.writeHead(403).end('forbidden');
-      return;
-    }
+  async function serveFile(abs, res) {
     let data;
     try {
       data = await fsp.readFile(abs);
@@ -303,6 +303,16 @@ function createBridge({ port, token, quiet = false } = {}) {
       'Cache-Control': ext === '.woff2' ? 'public, max-age=31536000, immutable' : 'no-cache',
     });
     res.end(data);
+  }
+
+  async function serveStatic(pathname, res) {
+    const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    const abs = path.join(PUBLIC_DIR, rel);
+    if (!abs.startsWith(PUBLIC_DIR)) {
+      res.writeHead(403).end('forbidden');
+      return;
+    }
+    await serveFile(abs, res);
   }
 
   /**

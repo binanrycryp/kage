@@ -35,9 +35,9 @@
   --line: rgba(255, 255, 255, 0.07);
   --line-strong: rgba(255, 255, 255, 0.13);
   --text: #e8e6e0;
-  --text-2: #b3b1ab;
-  --muted: #7d7d78;
-  --dim: #565654;
+  --text-2: #bcbab3;
+  --muted: #9c9c95;
+  --dim: #83837d;
   --ok: #9fd9a8;
   --warn: #e3c88a;
   --bad: #e39a94;
@@ -134,12 +134,22 @@ button {
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 9px;
-  color: var(--text);
-  background: var(--panel-2);
+  /* The logo is black with yellow accents on transparency, so it sits on a
+     light plate: no filter, true colours untouched. */
+  background: #edeae3;
   border: 1px solid var(--line-strong);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  overflow: hidden;
+}
+
+.brand-logo {
+  display: block;
+  height: 24px;
+  width: auto;
+  object-fit: contain;
 }
 
 .brand-text {
@@ -149,15 +159,9 @@ button {
 }
 
 .brand-name {
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0.16em;
-}
-
-.brand-sub {
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
-  color: var(--dim);
-  text-transform: lowercase;
+  color: var(--text);
 }
 
 .nav {
@@ -281,7 +285,7 @@ button {
   display: flex;
   gap: 6px;
   padding: 0 6px;
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--dim);
   letter-spacing: 0.08em;
 }
@@ -363,7 +367,7 @@ kbd {
   border: 1px solid var(--line);
   border-radius: 4px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--dim);
   background: rgba(255, 255, 255, 0.02);
 }
@@ -371,35 +375,21 @@ kbd {
 .conn-pill {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--panel);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--text-2);
 }
-.pill-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--dim);
-}
 .conn-pill[data-state='online'] {
-  border-color: rgba(159, 217, 168, 0.28);
+  border-color: rgba(159, 217, 168, 0.32);
   color: var(--ok);
 }
-.conn-pill[data-state='online'] .pill-dot {
-  background: var(--ok);
-  box-shadow: 0 0 8px rgba(159, 217, 168, 0.55);
-}
 .conn-pill[data-state='error'] {
-  border-color: rgba(227, 154, 148, 0.3);
+  border-color: rgba(227, 154, 148, 0.34);
   color: var(--bad);
-}
-.conn-pill[data-state='error'] .pill-dot {
-  background: var(--bad);
 }
 
 .scroller {
@@ -528,7 +518,7 @@ h1 {
 }
 
 .stat-label {
-  font-size: 9.5px;
+  font-size: 10.5px;
   letter-spacing: 0.14em;
   color: var(--dim);
   text-transform: uppercase;
@@ -543,7 +533,7 @@ h1 {
 }
 
 .stat-foot {
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--muted);
   letter-spacing: 0.03em;
 }
@@ -598,7 +588,7 @@ h1 {
   padding: 2px 7px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--muted);
   letter-spacing: 0.05em;
   font-variant-numeric: tabular-nums;
@@ -615,7 +605,7 @@ h1 {
 .seg {
   padding: 4px 9px;
   border-radius: 5px;
-  font-size: 9.5px;
+  font-size: 10.5px;
   letter-spacing: 0.06em;
   color: var(--dim);
   transition: background 160ms var(--ease), color 160ms var(--ease);
@@ -668,7 +658,7 @@ h1 {
 
 .log-time {
   color: var(--dim);
-  font-size: 9.5px;
+  font-size: 10.5px;
   letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -710,7 +700,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--dim);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -719,7 +709,7 @@ h1 {
 .status-chip {
   padding: 1px 6px;
   border-radius: 4px;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   border: 1px solid transparent;
 }
@@ -803,7 +793,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   padding: 0 15px;
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--dim);
   letter-spacing: 0.04em;
 }
@@ -856,7 +846,7 @@ h1 {
 }
 .tool-row-head {
   border-top: none;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--dim);
@@ -876,7 +866,7 @@ h1 {
   display: inline-block;
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.05em;
   border: 1px solid var(--line);
 }
@@ -910,7 +900,7 @@ h1 {
   flex-direction: column;
 }
 .step-num {
-  font-size: 9.5px;
+  font-size: 10.5px;
   letter-spacing: 0.16em;
   color: var(--dim);
   margin-bottom: 8px;
@@ -932,7 +922,7 @@ h1 {
   background: var(--ink-soft);
   color: var(--text-2);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   line-height: 1.9;
   letter-spacing: 0.01em;
   white-space: pre-wrap;
@@ -949,7 +939,7 @@ h1 {
 .token-row code {
   flex: 1;
   min-width: 0;
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -960,29 +950,33 @@ h1 {
   list-style: none;
   counter-reset: f;
   margin: 0;
-  padding: 10px 15px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  font-size: 10.5px;
+  padding: 8px 15px 16px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 .flow li {
-  display: grid;
-  grid-template-columns: 22px 1fr;
-  gap: 10px;
+  position: relative;
+  padding: 0 0 8px 30px;
   line-height: 1.7;
   counter-increment: f;
 }
+.flow li:last-child {
+  padding-bottom: 0;
+}
 .flow li::before {
   content: counter(f, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1px;
   color: var(--dim);
-  font-size: 9px;
-  padding-top: 2px;
+  font-size: 10px;
 }
-.flow span {
+.flow-step {
   color: var(--text-2);
   letter-spacing: 0.04em;
+}
+.flow-step::after {
+  content: ' ';
 }
 
 /* ── command palette ──────────────────────────────────────────── */
@@ -1076,7 +1070,7 @@ h1 {
   cursor: pointer;
 }
 .palette-item small {
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--dim);
   letter-spacing: 0.04em;
 }
@@ -1095,7 +1089,7 @@ h1 {
   gap: 14px;
   padding: 9px 14px;
   border-top: 1px solid var(--line);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   color: var(--dim);
 }
@@ -1158,7 +1152,6 @@ h1 {
     padding: 0;
     border-bottom: none;
   }
-  .brand-sub,
   .side-card,
   .sidebar-spacer,
   .side-foot {

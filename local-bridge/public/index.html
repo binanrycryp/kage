@@ -16,12 +16,11 @@
       <!-- ── sidebar ─────────────────────────────────────────────── -->
       <aside class="sidebar" aria-label="Primary">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="26" height="26"><path d="M9 23V9h2.6v6.2L17.6 9H21l-6.4 6.6L21 23h-3.4l-5-6.4V23H9Z" fill="currentColor"/></svg>
+          <div class="brand-mark">
+            <img class="brand-logo" src="/logo.png" alt="Kage" width="17" height="24" />
           </div>
           <div class="brand-text">
             <span class="brand-name">kage</span>
-            <span class="brand-sub">ai → vs code bridge</span>
           </div>
         </div>
 
@@ -76,7 +75,6 @@
               <kbd id="palette-hint">⌘K</kbd>
             </button>
             <div class="conn-pill" id="conn-pill" data-state="offline">
-              <span class="pill-dot" aria-hidden="true"></span>
               <span id="conn-label">disconnected</span>
             </div>
           </div>
@@ -248,11 +246,11 @@ npm run compile</pre>
                 <div class="panel-title"><h2>How a call travels</h2></div>
               </div>
               <ol class="flow">
-                <li><span>ai</span> decides a tool is needed and prints a tool call block</li>
-                <li><span>content script</span> parses the block and posts it to the extension worker</li>
-                <li><span>bridge</span> checks the token, validates args, counts the iteration</li>
-                <li><span>vs code</span> resolves the path inside the workspace, asks for confirmation if mutating</li>
-                <li><span>result</span> travels back and is appended to the conversation</li>
+                <li><span class="flow-step">ai</span><span class="flow-text">decides a tool is needed and prints a tool call block</span></li>
+                <li><span class="flow-step">content script</span><span class="flow-text">parses the block and posts it to the extension worker</span></li>
+                <li><span class="flow-step">bridge</span><span class="flow-text">checks the token, validates args, counts the iteration</span></li>
+                <li><span class="flow-step">vs code</span><span class="flow-text">resolves the path inside the workspace, asks for confirmation if mutating</span></li>
+                <li><span class="flow-step">result</span><span class="flow-text">travels back and is appended to the conversation</span></li>
               </ol>
             </div>
           </section>
