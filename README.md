@@ -171,18 +171,6 @@ in [docs/PROTOCOL.md](docs/PROTOCOL.md).
   browser extension. `Kage: Reset Agent Loop` starts a new budget.
 - Responses always use one envelope: `{success, data, error, meta}`.
 
-## Repository layout
-
-```
-shared/               protocol + path guard (single source of truth)
-local-bridge/         Node server, queue, ring-buffer log, dashboard in public/
-vscode-extension/     TypeScript extension: tools, confirmations, status panel
-browser-extension/    MV3 worker, content script, per-site adapters, popup
-scripts/              sync-shared.js (vendors shared code), fake-agent.js (demo)
-test/run.js           51 checks: path guard, protocol, tools, bridge wire
-docs/PROTOCOL.md      frames, envelopes, error codes
-```
-
 `shared/` is copied into each extension by `scripts/sync-shared.js` because browsers and
 vsce packages cannot load files from outside their own folder. Edit `shared/`, then run
 `npm run sync` (the extension build does it for you).
@@ -209,15 +197,6 @@ Bridge flags: `--port 5731`, `--quiet`, `--no-open`. Environment: `KAGE_PORT`, `
 
 VS Code commands: `Kage: Connect to Bridge`, `Disconnect`, `Set Auth Token`, `Show Panel`,
 `Toggle Auto-Approve`, `Open Bridge Dashboard`, `Reset Agent Loop`.
-
-## Interface
-
-The dashboard and the editor panel share one visual language: ink-black surfaces, hairline
-borders, and **Open Mono at weight 300**. Hierarchy comes from size, tracking and colour —
-never from heavier weights. Component structure follows the patterns from
-[21st.dev](https://21st.dev/community) (sidebar shell, stat row, split panel + rail,
-segmented filters, command palette, status pills); the layouts, copy and styling here are
-Kage's own.
 
 ## Known limits
 
