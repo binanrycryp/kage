@@ -20,11 +20,45 @@
     node.className = 'msg' + (tone ? ' ' + tone : '');
   }
 
-  function setStatus(kind, label, dotClass) {
+  function setStatus(kind, label) {
     $('pill-text').textContent = label;
-    $('dot').className = 'dot' + (dotClass ? ' ' + dotClass : '');
+    $('pill').className = 'pill' + (kind === 'ok' ? ' ok' : kind === 'err' ? ' err' : '');
     $('bridge-url').textContent = (settings.bridgeUrl || '').replace(/^https?:\/\//, '');
-    void kind;
+  }
+
+  /* ── loopback only ─────────────────────────────────────────── */
+
+  const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '[::1]', '::1'];
+
+  function normalizeBridge(value) {
+    let url = String(value || '').trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
+    return url;
+  }
+
+  function loopbackError(url) {
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch {
+      return 'not a valid url';
+    }
+    if (parsed.protocol !== 'http:') return 'http only — no remote or https bridge';
+    if (!LOOPBACK_HOSTS.includes(parsed.hostname)) return 'loopback only — 127.0.0.1 or localhost';
+    return '';
+  }
+
+  // Keeps the url field honest while typing: the bridge is never remote.
+  function paintBridgeField() {
+    const input = $('bridge-input');
+    const hint = $('bridge-hint');
+    const error = loopbackError(normalizeBridge(input.value));
+    const bad = Boolean(error) && input.value.trim() !== '';
+    input.setAttribute('aria-invalid', String(bad));
+    hint.textContent = bad ? error : 'loopback only · 127.0.0.1 or localhost';
+    hint.className = 'field-hint' + (bad ? ' err' : '');
+    $('save').disabled = bad;
+    return { url: normalizeBridge(input.value), error: bad ? error : '' };
   }
 
   function paintSwitch(id, on) {
@@ -55,6 +89,7 @@
   settings = await chrome.storage.local.get(DEFAULTS);
   $('token').value = settings.token || '';
   $('bridge-input').value = settings.bridgeUrl || DEFAULTS.bridgeUrl;
+  paintBridgeField();
   paintSwitch('enabled', settings.enabled);
   paintSwitch('auto', settings.autoRun);
 
@@ -62,13 +97,12 @@
 
   async function save() {
     const token = $('token').value.trim();
-    let bridgeUrl = $('bridge-input').value.trim().replace(/\/+$/, '') || DEFAULTS.bridgeUrl;
-    if (!/^https?:\/\//.test(bridgeUrl)) bridgeUrl = 'http://' + bridgeUrl;
-
-    if (bridgeUrl.replace(/^https?:\/\//, '').split(':')[0] !== '127.0.0.1' && !/^http:\/\/localhost/.test(bridgeUrl)) {
-      setMsg('only 127.0.0.1 or localhost is allowed', 'err');
+    const checked = paintBridgeField();
+    if (checked.error) {
+      setMsg(checked.error, 'err');
       return;
     }
+    const bridgeUrl = checked.url || DEFAULTS.bridgeUrl;
 
     settings = { ...settings, token, bridgeUrl };
     await chrome.storage.local.set({ token, bridgeUrl });
@@ -81,7 +115,7 @@
     setMsg('');
     try {
       const health = await fetch(settings.bridgeUrl + '/v1/health', { signal: AbortSignal.timeout(4000) }).then((r) => r.json());
-      setStatus('ok', health.agentConnected ? 'connected' : 'bridge up', health.agentConnected ? 'on' : '');
+      setStatus('ok', health.agentConnected ? 'connected' : 'bridge up');
 
       const status = await fetch(settings.bridgeUrl + '/v1/status', {
         headers: { 'x-kage-token': settings.token },
@@ -89,7 +123,7 @@
       }).then((r) => r.json());
 
       if (!status.success) {
-        setStatus('err', 'token rejected', 'err');
+        setStatus('err', 'token rejected');
         setMsg('the bridge rejected this token', 'err');
         $('agent').textContent = 'offline';
         $('workspace').textContent = '—';
@@ -102,7 +136,7 @@
       if (!agent.connected) setMsg('start the bridge and run Kage: Connect in VS Code', 'err');
       else setMsg(`bridge reachable · protocol v${health.protocol}`, 'ok');
     } catch {
-      setStatus('err', 'offline', 'err');
+      setStatus('err', 'offline');
       setMsg('bridge unreachable — run: node local-bridge/server.js', 'err');
       $('agent').textContent = 'offline';
       $('workspace').textContent = '—';
@@ -111,6 +145,7 @@
 
   $('save').addEventListener('click', () => void save());
   $('test').addEventListener('click', () => void test());
+  $('bridge-input').addEventListener('input', paintBridgeField);
 
   bindSwitch('enabled', 'enabled');
   bindSwitch('auto', 'autoRun');
@@ -122,7 +157,7 @@
 
   if (settings.token) void test();
   else {
-    setStatus('idle', 'no token', '');
+    setStatus('idle', 'no token');
     setMsg('paste the token printed by the bridge');
   }
 })();

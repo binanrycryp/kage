@@ -15,8 +15,8 @@
         --panel: #121317;
         --line: rgba(255, 255, 255, 0.1);
         --text: #e8e6e0;
-        --muted: #8b8b86;
-        --dim: #5f5f5c;
+        --muted: #a3a39c;
+        --dim: #8a8a85;
         --ok: #9fd9a8;
         --bad: #e39a94;
       }
@@ -40,28 +40,36 @@
         border-bottom: 1px solid var(--line);
       }
       .brand { display: flex; align-items: center; gap: 9px; }
-      .brand svg { width: 18px; height: 18px; }
-      .brand-name { font-size: 13px; letter-spacing: 0.16em; }
-      .brand-sub { display: block; font-size: 8.5px; letter-spacing: 0.08em; color: var(--dim); }
-      .pill {
-        display: inline-flex; align-items: center; gap: 6px;
-        padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px;
-        font-size: 9.5px; letter-spacing: 0.06em; color: var(--muted);
+      /* the logo is black with yellow accents on transparency -> light plate */
+      .brand-mark {
+        display: grid; place-items: center; width: 26px; height: 26px;
+        border-radius: 7px; background: #edeae3; border: 1px solid var(--line); overflow: hidden;
       }
-      .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--dim); }
-      .dot.on { background: var(--ok); box-shadow: 0 0 7px rgba(159, 217, 168, 0.7); }
-      .dot.err { background: var(--bad); }
+      .brand-logo { display: block; height: 19px; width: auto; }
+      .brand-name { font-size: 13px; letter-spacing: 0.16em; }
+      .pill {
+        display: inline-flex; align-items: center;
+        padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+        font-size: 10px; letter-spacing: 0.06em; color: var(--muted);
+      }
+      .pill.ok { border-color: rgba(159, 217, 168, 0.32); color: var(--ok); }
+      .pill.err { border-color: rgba(227, 154, 148, 0.34); color: var(--bad); }
       section { padding: 12px 14px; border-bottom: 1px solid var(--line); }
       .rows { display: flex; flex-direction: column; gap: 6px; }
       .row { display: flex; justify-content: space-between; gap: 10px; font-size: 10px; color: var(--dim); }
       .row b { font-weight: 300; color: var(--muted); max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      label { display: block; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-bottom: 5px; }
+      label { display: block; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-bottom: 5px; }
       input[type='text'], input[type='password'], input[type='number'] {
         width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
         background: var(--panel); color: var(--text); font-family: inherit; font-weight: 300; font-size: 11px;
         outline: none;
       }
       input:focus { border-color: rgba(255, 255, 255, 0.28); }
+      input[aria-invalid='true'] { border-color: rgba(227, 154, 148, 0.5); }
+      .field-hint { margin: 5px 0 0; font-size: 9.5px; letter-spacing: 0.06em; color: var(--dim); }
+      .field-hint.err { color: var(--bad); }
+      button[disabled] { opacity: 0.45; cursor: not-allowed; }
+      button[disabled]:hover { border-color: var(--line); background: rgba(255, 255, 255, 0.03); }
       .field + .field { margin-top: 9px; }
       .actions { display: flex; gap: 6px; margin-top: 10px; }
       button {
@@ -86,25 +94,27 @@
       .track[aria-checked='true']::after { transform: translateX(16px); background: var(--ok); }
       footer {
         display: flex; align-items: center; justify-content: space-between;
-        padding: 10px 14px; font-size: 9px; color: var(--dim); letter-spacing: 0.05em;
+        padding: 10px 14px; font-size: 9.5px; color: var(--dim); letter-spacing: 0.05em;
       }
       footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
       footer a:hover { color: var(--text); }
       .msg { min-height: 14px; margin-top: 8px; font-size: 9.5px; color: var(--dim); }
       .msg.ok { color: var(--ok); }
       .msg.err { color: var(--bad); }
-      .note { margin: 0; font-size: 9px; color: var(--dim); line-height: 1.7; }
+      .note { margin: 0; font-size: 10px; color: var(--dim); line-height: 1.7; }
       .tool-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-      .tool-list span { padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 8.5px; color: var(--dim); }
+      .tool-list span { padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 9.5px; color: var(--dim); }
     </style>
   </head>
   <body>
     <header>
       <div class="brand">
-        <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16171b"/><path d="M9 23V9h2.6v6.2L17.6 9H21l-6.4 6.6L21 23h-3.4l-5-6.4V23H9Z"/></svg>
-        <div><span class="brand-name">kage</span><span class="brand-sub">ai → vs code</span></div>
+        <div class="brand-mark">
+          <img class="brand-logo" src="logo.png" alt="Kage" width="13" height="19" />
+        </div>
+        <div><span class="brand-name">kage</span></div>
       </div>
-      <div class="pill"><span class="dot" id="dot"></span><span id="pill-text">checking</span></div>
+      <div class="pill" id="pill"><span id="pill-text">checking</span></div>
     </header>
 
     <section class="rows">
@@ -120,7 +130,8 @@
       </div>
       <div class="field">
         <label for="bridge-input">bridge url</label>
-        <input id="bridge-input" type="text" placeholder="http://127.0.0.1:5731" spellcheck="false" />
+        <input id="bridge-input" type="text" placeholder="http://127.0.0.1:5731" spellcheck="false" autocomplete="off" />
+        <p class="field-hint" id="bridge-hint">loopback only · 127.0.0.1 or localhost</p>
       </div>
       <div class="actions">
         <button class="primary" id="save">save</button>
@@ -139,9 +150,6 @@
         <span>auto-run tool calls</span>
         <div class="track" id="auto" role="switch" aria-checked="false" tabindex="0"></div>
       </div>
-      <p class="note" style="margin-top: 8px">
-        Off by default. When off, the Kage panel on the page decides when to run a loop.
-      </p>
     </section>
 
     <section>
@@ -150,12 +158,14 @@
         <span>read_file</span><span>list_directory</span><span>search_files</span>
         <span>get_file_info</span><span>write_file</span><span>edit_file</span><span>delete_file</span>
       </div>
-      <p class="note" style="margin-top: 9px">Writes and deletes always ask in VS Code unless auto-approve is on there.</p>
+      <p class="note" style="margin-top: 9px">
+        Write and delete operations always require confirmation in VS Code, unless auto-approve is enabled.
+      </p>
     </section>
 
     <footer>
       <span>loopback only</span>
-      <a id="dashboard" href="#">open dashboard ↗</a>
+      <a id="dashboard" href="#">open dashboard</a>
     </footer>
 
     <script src="popup.js"></script>
